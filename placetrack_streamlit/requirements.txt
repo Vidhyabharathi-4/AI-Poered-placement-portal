@@ -1,0 +1,7 @@
+streamlit
+sqlalchemy
+pymupdf
+scikit-learn
+openpyxl
+pandas
+plotly
