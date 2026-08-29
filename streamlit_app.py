@@ -18,28 +18,56 @@ st.set_page_config(page_title="PlaceTrack", layout="wide", page_icon="🎓")
 # Custom CSS for Glassmorphism & styling
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Outfit', sans-serif;
     }
+    .hero-banner {
+        background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+        padding: 35px;
+        border-radius: 16px;
+        border-left: 6px solid #3b82f6;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        margin-bottom: 30px;
+    }
+    .hero-title {
+        color: #ffffff !important;
+        font-weight: 700;
+        margin-top: 0;
+        margin-bottom: 5px;
+        font-size: 32px;
+    }
+    .hero-subtitle {
+        color: #94a3b8 !important;
+        font-size: 16px;
+        margin: 0;
+    }
     .glass-card {
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border-radius: 10px;
-        border-left: 6px solid #1E3A8A; /* Blue border */
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        border-right: 1px solid rgba(255, 255, 255, 0.1);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        padding: 20px;
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 14px;
+        border-left: 6px solid #3b82f6; /* Modern Blue border */
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 24px;
         margin-bottom: 20px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+    .glass-card h1, .glass-card h2, .glass-card h3, .glass-card h4 {
+        color: #f8fafc !important;
+        margin-top: 0;
+    }
+    .glass-card p {
+        color: #cbd5e1 !important;
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 # --- Database Setup ---
 Base = declarative_base()
@@ -173,7 +201,7 @@ tabs = st.tabs(["Analytics Dashboard", "Student Master", "Placement Drives", "Co
 
 # TAB 1: Analytics
 with tabs[0]:
-    st.markdown('<div class="glass-card"><h2>📊 PlaceTrack Analytics</h2><p>Enterprise Placement Cell Management System</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-banner"><h2 class="hero-title">📊 PlaceTrack Analytics</h2><p class="hero-subtitle">Enterprise Placement Cell Management System</p></div>', unsafe_allow_html=True)
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Total Students", session.query(Student).count())
     col2.metric("Corporate Partners", session.query(Company).count())
@@ -213,9 +241,12 @@ with tabs[1]:
         for i, s in enumerate(active_students[:20]): # Show first 20 in grid
             with cols[i % 4]:
                 st.markdown(f"""
-                <div class="glass-card" style="padding: 10px;">
-                    <h4 style="margin-bottom: 0;">{s.name}</h4>
-                    <p style="color: gray; font-size: 14px;">{s.reg_no} | {s.department}</p>
+                <div style="background: rgba(30, 41, 59, 0.6); border-left: 6px solid #3b82f6; padding: 15px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
+                    <h4 style="color: #f8fafc; margin-top: 0; margin-bottom: 4px;">{s.name}</h4>
+                    <p style="color: #94a3b8; font-size: 13px; margin: 0; font-family: monospace;">{s.reg_no}</p>
+                    <div style="display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 6px; background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; font-size: 11px; font-weight: 600;">
+                        {s.department}
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
                 
@@ -255,11 +286,17 @@ with tabs[2]:
     cols = st.columns(3)
     for i, d in enumerate(drives):
         with cols[i % 3]:
-            bg_color = "#e6f4ea" if d.status == "Completed" else "#fff4e5"
+            bg_color = "rgba(22, 163, 74, 0.12)" if d.status == "Completed" else "rgba(234, 179, 8, 0.12)"
+            border_color = "#16a34a" if d.status == "Completed" else "#eab308"
+            text_color = "#4ade80" if d.status == "Completed" else "#fef08a"
+            badge_bg = "rgba(22, 163, 74, 0.25)" if d.status == "Completed" else "rgba(234, 179, 8, 0.25)"
+            
             st.markdown(f"""
-            <div class="glass-card" style="background-color: {bg_color};">
-                <h4>{d.company.name if d.company else 'Unknown'}</h4>
-                <p>Status: <b>{d.status}</b></p>
+            <div style="background-color: {bg_color}; border-left: 6px solid {border_color}; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02);">
+                <h4 style="color: #f8fafc; margin-top: 0; margin-bottom: 12px; font-weight: 600;">{d.company.name if d.company else 'Unknown'}</h4>
+                <div style="display: inline-block; padding: 4px 12px; border-radius: 20px; background-color: {badge_bg}; color: {text_color}; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">
+                    {d.status}
+                </div>
             </div>
             """, unsafe_allow_html=True)
 
