@@ -177,17 +177,35 @@ if "user" not in st.session_state:
     st.session_state.user = None
 
 if not st.session_state.user:
-    st.markdown('<div class="glass-card" style="max-width: 400px; margin: auto; text-align: center;"><h2>🎓 PlaceTrack Login</h2></div>', unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1,2,1])
+    st.markdown("""
+    <div style="display: flex; justify-content: center; align-items: center; padding: 40px 0 10px 0;">
+        <div style="background: rgba(30, 41, 59, 0.75); border-left: 8px solid #3b82f6; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4); padding: 40px; width: 100%; max-width: 480px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); border-right: 1px solid rgba(255, 255, 255, 0.05); border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+            <div style="font-size: 50px; margin-bottom: 15px;">🎓</div>
+            <h1 style="color: #ffffff; font-weight: 700; margin: 0 0 8px 0; font-size: 28px; letter-spacing: -0.5px;">PlaceTrack</h1>
+            <p style="color: #94a3b8; font-size: 14px; margin: 0 0 30px 0; font-weight: 500;">Smart Placement Cell Management System</p>
+            <div style="background: rgba(59, 130, 246, 0.08); padding: 12px; border-radius: 8px; font-size: 13px; color: #93c5fd; text-align: left; margin-bottom: 5px; border: 1px solid rgba(59, 130, 246, 0.15);">
+                🔒 <b>Auth Rule Normalization:</b> Username check ignores spacing, case, and trims whitespace.
+                <br><br>
+                💡 <b>Available Demo Users:</b>
+                <ul style="margin: 5px 0 0 15px; padding: 0;">
+                    <li>Admin: <code>sivasubramaniyam</code></li>
+                    <li>Manager: <code>jeyakannan</code></li>
+                    <li>Lead: <code>member1</code> (up to 10)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1,1.5,1])
     with col2:
-        username_input = st.text_input("Enter Username (e.g. sivasubramaniyam, jeyakannan, member1)")
-        if st.button("Login", use_container_width=True):
+        username_input = st.text_input("Username", placeholder="Enter Username (e.g. sivasubramaniyam)", label_visibility="collapsed")
+        if st.button("Authenticate & Log In", use_container_width=True, type="primary"):
             user = authenticate(username_input)
             if user:
                 st.session_state.user = {"username": user.username, "role": user.role}
                 st.rerun()
             else:
-                st.error("Invalid Username")
+                st.error("❌ Username not found. Check casing or spelling.")
     st.stop()
 
 # --- Main App ---
@@ -202,11 +220,35 @@ tabs = st.tabs(["Analytics Dashboard", "Student Master", "Placement Drives", "Co
 # TAB 1: Analytics
 with tabs[0]:
     st.markdown('<div class="hero-banner"><h2 class="hero-title">📊 PlaceTrack Analytics</h2><p class="hero-subtitle">Enterprise Placement Cell Management System</p></div>', unsafe_allow_html=True)
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total Students", session.query(Student).count())
-    col2.metric("Corporate Partners", session.query(Company).count())
-    col3.metric("Placement Drives", session.query(Drive).count())
-    col4.metric("Placed Candidates", session.query(Placement).count())
+    t_students = session.query(Student).count()
+    t_companies = session.query(Company).count()
+    t_drives = session.query(Drive).count()
+    t_placed = session.query(Placement).count()
+
+    st.markdown(f"""
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div style="background: rgba(30, 41, 59, 0.45); padding: 20px; border-radius: 12px; border-left: 5px solid #3b82f6; box-shadow: 0 4px 6px rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02);">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Total Students</div>
+            <div style="font-size: 28px; color: #f8fafc; font-weight: 700; margin-top: 5px;">{t_students:,}</div>
+            <div style="font-size: 11px; color: #60a5fa; margin-top: 5px;">👨‍🎓 Academic directory</div>
+        </div>
+        <div style="background: rgba(30, 41, 59, 0.45); padding: 20px; border-radius: 12px; border-left: 5px solid #10b981; box-shadow: 0 4px 6px rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02);">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Corporate Partners</div>
+            <div style="font-size: 28px; color: #f8fafc; font-weight: 700; margin-top: 5px;">{t_companies}</div>
+            <div style="font-size: 11px; color: #34d399; margin-top: 5px;">🏢 Active pipeline</div>
+        </div>
+        <div style="background: rgba(30, 41, 59, 0.45); padding: 20px; border-radius: 12px; border-left: 5px solid #f59e0b; box-shadow: 0 4px 6px rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02);">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Placement Drives</div>
+            <div style="font-size: 28px; color: #f8fafc; font-weight: 700; margin-top: 5px;">{t_drives}</div>
+            <div style="font-size: 11px; color: #fbbf24; margin-top: 5px;">⚡ Scheduled / Completed</div>
+        </div>
+        <div style="background: rgba(30, 41, 59, 0.45); padding: 20px; border-radius: 12px; border-left: 5px solid #8b5cf6; box-shadow: 0 4px 6px rgba(0,0,0,0.15); border-top: 1px solid rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.02);">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Placed Candidates</div>
+            <div style="font-size: 28px; color: #f8fafc; font-weight: 700; margin-top: 5px;">{t_placed}</div>
+            <div style="font-size: 11px; color: #a78bfa; margin-top: 5px;">🎉 Offers secured</div>
+        </div>
+    </div>
+    
     
     st.markdown("### System Insights")
     c1, c2 = st.columns(2)
